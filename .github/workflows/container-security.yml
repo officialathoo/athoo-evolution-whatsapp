@@ -22,6 +22,10 @@ jobs:
           docker image inspect athoo-evolution-audit:local --format '{{json .Config.Entrypoint}} {{json .Config.Cmd}} {{json .Config.User}}'
           docker run --rm --entrypoint node athoo-evolution-audit:local -e 'const p=require("./package.json"); console.log(JSON.stringify({scripts:p.scripts,dependencies:p.dependencies,devDependencies:p.devDependencies},null,2))'
           docker run --rm --entrypoint sh athoo-evolution-audit:local -c 'npm ls tsx esbuild --all || true'
+      - name: Trace remaining critical dependency paths
+        run: |
+          docker run --rm --entrypoint sh athoo-evolution-audit:local -c 'npm ls cross-spawn fast-xml-parser proxy-addr tar --all || true'
+          docker run --rm --entrypoint sh athoo-evolution-audit:local -c 'cat Docker/scripts/deploy_database.sh; test -f dist/main.js || test -f dist/main/index.js; test -x node_modules/.bin/prisma'
       - name: Scan operating system and application dependencies
         uses: aquasecurity/trivy-action@0.35.0
         with:
