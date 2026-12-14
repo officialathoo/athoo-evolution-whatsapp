@@ -17,6 +17,11 @@ jobs:
         run: docker build --pull -t athoo-evolution-audit:local .
       - name: Verify Baileys runtime
         run: docker run --rm --entrypoint node athoo-evolution-audit:local -e "if(require('./node_modules/baileys/package.json').version !== '7.0.0-rc13') process.exit(1)"
+      - name: Inspect runtime entrypoint and dependency classification
+        run: |
+          docker image inspect athoo-evolution-audit:local --format '{{json .Config.Entrypoint}} {{json .Config.Cmd}} {{json .Config.User}}'
+          docker run --rm --entrypoint node athoo-evolution-audit:local -e 'const p=require("./package.json"); console.log(JSON.stringify({scripts:p.scripts,dependencies:p.dependencies,devDependencies:p.devDependencies},null,2))'
+          docker run --rm --entrypoint sh athoo-evolution-audit:local -c 'npm ls tsx esbuild --all || true'
       - name: Scan operating system and application dependencies
         uses: aquasecurity/trivy-action@0.35.0
         with:
