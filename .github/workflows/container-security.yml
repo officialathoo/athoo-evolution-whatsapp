@@ -1,0 +1,28 @@
+name: Container security verification
+on:
+  push:
+    branches: [audit/security-verification]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build actual Evolution image
+        run: docker build --pull -t athoo-evolution-audit:local .
+      - name: Verify Baileys runtime
+        run: docker run --rm --entrypoint node athoo-evolution-audit:local -e "if(require('./node_modules/baileys/package.json').version !== '7.0.0-rc13') process.exit(1)"
+      - name: Scan operating system and application dependencies
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: athoo-evolution-audit:local
+          format: table
+          exit-code: '1'
+          ignore-unfixed: false
+          vuln-type: 'os,library'
+          severity: 'UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL'
