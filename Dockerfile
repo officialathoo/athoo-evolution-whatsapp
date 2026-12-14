@@ -11,4 +11,9 @@ RUN npm install --save-exact --ignore-scripts baileys@7.0.0-rc13 \
     && npm prune --omit=dev --ignore-scripts \
     && node -e "const p=require('./node_modules/baileys/package.json'); if (p.version !== '7.0.0-rc13') { throw new Error('Unexpected Baileys version: ' + p.version) }"
 
+# Do not print the database connection string (which can contain credentials).
+RUN grep -Fq 'echo "Database URL: $DATABASE_URL"' Docker/scripts/deploy_database.sh \
+    && sed -i '/^[[:space:]]*echo "Database URL: \$DATABASE_URL"[[:space:]]*$/d' Docker/scripts/deploy_database.sh \
+    && ! grep -Fq 'echo "Database URL: $DATABASE_URL"' Docker/scripts/deploy_database.sh
+
 EXPOSE 8080
