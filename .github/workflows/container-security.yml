@@ -42,6 +42,16 @@ jobs:
             ! command -v npm
             ! command -v npx
           '
+      - name: Verify image processing on the shipped platform
+        run: |
+          docker run --rm --entrypoint node athoo-evolution-audit:local -e '
+            const sharp = require("sharp");
+            const options = {create: {width: 8, height: 8, channels: 3, background: "white"}};
+            Promise.all(["png", "jpeg", "webp"].map(async format => {
+              const output = await sharp(options).toFormat(format).toBuffer();
+              if ((await sharp(output).metadata()).format !== format) process.exitCode = 1;
+            })).catch(error => { console.error(error); process.exitCode = 1; });
+          '
       - name: Smoke-test the production entrypoint against PostgreSQL
         env:
           DATABASE_CONNECTION_URI: postgresql://evolution:evolution-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/evolution

@@ -23,8 +23,13 @@ RUN npm pkg set 'dependencies.axios=1.20.0' 'dependencies.compression=1.8.2' \
     'overrides.express.qs=6.16.1' 'overrides.body-parser.qs=6.16.1'
 # Limit overrides to the same dependency lines used by Chatwoot and Socket.IO.
 RUN npm pkg set 'overrides.@figuro/chatwoot-sdk.axios=0.34.0' \
-    'overrides.socket.io.engine.io=6.6.13' 'overrides[socket.io-parser@^4]=4.2.7' \
+    'overrides[engine.io@^6]=6.6.13' 'overrides[socket.io-parser@^4]=4.2.7' \
     'overrides[ws@^8]=8.23.0' 'overrides[ip-address@^10]=10.7.4'
+# Update the affected dependency lines and the supported libvips consumer.
+RUN npm pkg set 'dependencies.sharp=0.35.5' 'dependencies.uuid=13.0.1' 'dependencies.form-data=4.0.6' \
+    'overrides[brace-expansion@^2]=2.1.7' 'overrides[minimatch@^9]=9.0.7' \
+    'overrides[lodash@^4]=4.18.0' 'overrides[jws@^3]=3.2.3' \
+    'overrides[defu@^6]=6.1.5' 'overrides[effect@^3]=3.22.1'
 RUN npm install --save-exact --ignore-scripts baileys@7.0.0-rc13 \
     && npm prune --omit=dev --ignore-scripts \
     && node -e "const p=require('./node_modules/baileys/package.json'); if (p.version !== '7.0.0-rc13') { throw new Error('Unexpected Baileys version: ' + p.version) }"
