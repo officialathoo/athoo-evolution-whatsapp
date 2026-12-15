@@ -34,4 +34,17 @@ RUN grep -Fq 'echo "Database URL: $DATABASE_URL"' Docker/scripts/deploy_database
     && sed -i '/^[[:space:]]*echo "Database URL: \$DATABASE_URL"[[:space:]]*$/d' Docker/scripts/deploy_database.sh \
     && ! grep -Fq 'echo "Database URL: $DATABASE_URL"' Docker/scripts/deploy_database.sh
 
+# Preserve the upstream provider mapping while running the already installed
+# Prisma CLI directly. npm is needed during image build only.
+COPY --chmod=755 Docker/scripts/athoo-prisma.sh Docker/scripts/athoo-prisma.sh
+RUN grep -Fq 'npm run db:deploy' Docker/scripts/deploy_database.sh \
+    && grep -Fq 'npm run db:generate' Docker/scripts/deploy_database.sh \
+    && sed -i 's|npm run db:deploy|./Docker/scripts/athoo-prisma.sh deploy|; s|npm run db:generate|./Docker/scripts/athoo-prisma.sh generate|' Docker/scripts/deploy_database.sh \
+    && test -x node_modules/.bin/prisma \
+    && global_npm="$(npm root -g)/npm" \
+    && test -f "$global_npm/package.json" \
+    && rm -rf "$global_npm" \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx
+
 EXPOSE 8080
+ENTRYPOINT ["/bin/bash", "-c", ". ./Docker/scripts/deploy_database.sh && exec node dist/main"]
