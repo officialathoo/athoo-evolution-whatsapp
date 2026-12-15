@@ -65,6 +65,37 @@ jobs:
             }).then(result => assert.equal(result.title, "Athoo CI"))
               .catch(error => { console.error(error); process.exitCode = 1; });
           '
+      - name: Verify storage notification streaming and locale switching
+        run: |
+          docker run --rm --entrypoint node athoo-evolution-audit:local -e '
+            const assert = require("node:assert/strict");
+            const { dirname, join } = require("node:path");
+            const { once } = require("node:events");
+            const { Readable } = require("node:stream");
+            const { NotificationPoller } = require(join(dirname(require.resolve("minio")), "notification.js"));
+            const expected = {eventName: "s3:ObjectCreated:Put", s3: {object: {key: "fixture.txt"}}};
+            const client = {
+              makeRequestAsync: async () => Readable.from([Buffer.from(JSON.stringify({Records: [expected]}) + "\n")])
+            };
+            (async () => {
+              const poller = new NotificationPoller(client, "athoo-ci", "", "", ["s3:ObjectCreated:Put"]);
+              const notification = once(poller, "notification");
+              const timeout = setTimeout(() => { console.error("Notification was not emitted"); process.exit(1); }, 5000);
+              poller.on("notification", () => poller.stop());
+              poller.start();
+              const [seen] = await notification;
+              clearTimeout(timeout);
+              assert.deepEqual(seen, expected);
+              const i18n = require("i18next").createInstance();
+              await i18n.init({lng: "en", resources: {
+                en: {translation: {hello: "Hello {{name}}"}},
+                pt: {translation: {hello: "Olá {{name}}"}}
+              }});
+              assert.equal(i18n.t("hello", {name: "Athoo"}), "Hello Athoo");
+              await i18n.changeLanguage("pt");
+              assert.equal(i18n.t("hello", {name: "Athoo"}), "Olá Athoo");
+            })().catch(error => { console.error(error); process.exitCode = 1; });
+          '
       - name: Verify image processing on the shipped platform
         run: |
           docker run --rm --entrypoint node athoo-evolution-audit:local -e '
