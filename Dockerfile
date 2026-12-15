@@ -10,7 +10,6 @@ RUN npm install --global --ignore-scripts --no-audit --no-fund npm@11.21.3 \
 # Evolution API v2.3.7 ships with an older Baileys runtime. Patch only the
 # Baileys runtime dependency while keeping Evolution itself on the stable 2.3.7
 # line and preserving the same API contracts used by Athoo backend OTP delivery.
-# Important: npm publishes this RC as 7.0.0-rc13, not 7.0.0-rc.13.
 # Scope security overrides to the verified parent dependency paths.
 RUN npm pkg set 'overrides.@aws-sdk/xml-builder.fast-xml-parser=5.12.1' 'overrides.minio.fast-xml-parser=5.12.1' 'overrides.express.proxy-addr=2.0.8'
 # Production starts the compiled dist entrypoint. Keep tsup as build tooling
@@ -36,9 +35,10 @@ RUN npm pkg set 'overrides[deepmerge-ts@^7]=8.0.2'
 RUN npm pkg set 'overrides[query-string@^7].decode-uri-component=0.5.1' \
     'overrides[css-what@^6]=8.1.0' 'overrides.node-cron.uuid=11.1.1'
 RUN npm pkg set 'dependencies.i18next=26.3.4' 'overrides.minio.stream-json=3.6.0'
-RUN npm install --save-exact --ignore-scripts baileys@7.0.0-rc13 \
+RUN npm pkg set 'dependencies.jimp=1.6.1' 'dependencies.link-preview-js=4.0.4'
+RUN npm install --save-exact --ignore-scripts baileys@7.2.2 \
     && npm prune --omit=dev --ignore-scripts \
-    && node -e "const p=require('./node_modules/baileys/package.json'); if (p.version !== '7.0.0-rc13') { throw new Error('Unexpected Baileys version: ' + p.version) }"
+    && node -e "const p=require('./node_modules/baileys/package.json'); if (p.version !== '7.2.2') { throw new Error('Unexpected Baileys version: ' + p.version) }"
 
 # Do not print the database connection string (which can contain credentials).
 RUN grep -Fq 'echo "Database URL: $DATABASE_URL"' Docker/scripts/deploy_database.sh \
