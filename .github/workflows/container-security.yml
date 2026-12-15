@@ -110,14 +110,38 @@ jobs:
         env:
           DATABASE_CONNECTION_URI: postgresql://evolution:evolution-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/evolution
         run: |
-          container=$(docker run --detach --network host \
+          retention_env=$(mktemp)
+          trap 'rm -f "$retention_env"' EXIT
+          grep '^DATABASE_SAVE_' .env.example > "$retention_env"
+          python3 - "$retention_env" <<'PYTHON'
+          import pathlib
+          import re
+          import sys
+
+          env = dict(line.split("=", 1) for line in pathlib.Path(sys.argv[1]).read_text().splitlines())
+          blueprint = pathlib.Path("render.yaml").read_text()
+          expected = {
+              "DATABASE_SAVE_DATA_INSTANCE": "true",
+              "DATABASE_SAVE_DATA_NEW_MESSAGE": "false",
+              "DATABASE_SAVE_MESSAGE_UPDATE": "false",
+              "DATABASE_SAVE_DATA_CONTACTS": "false",
+              "DATABASE_SAVE_DATA_CHATS": "false",
+              "DATABASE_SAVE_DATA_LABELS": "false",
+              "DATABASE_SAVE_DATA_HISTORIC": "false",
+          }
+          for key, value in expected.items():
+              assert env.get(key) == value, key
+              pattern = rf'(?m)^\s*- key: {key}\n\s+value: "{value}"$'
+              assert len(re.findall(pattern, blueprint)) == 1, key
+          PYTHON
+          container=$(docker run --detach --network host --env-file "$retention_env" \
             --env DATABASE_CONNECTION_URI \
             --env DATABASE_PROVIDER=postgresql --env DATABASE_ENABLED=true \
             --env CACHE_REDIS_ENABLED=false --env CACHE_LOCAL_ENABLED=true \
             --env SERVER_PORT=18080 --env SERVER_URL=http://127.0.0.1:18080 \
             --env AUTHENTICATION_API_KEY=evolution-ci-key \
             athoo-evolution-audit:local)
-          trap 'docker logs --tail 80 "$container"; docker rm --force "$container" >/dev/null' EXIT
+          trap 'rm -f "$retention_env"; docker logs --tail 80 "$container"; docker rm --force "$container" >/dev/null' EXIT
           curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:18080/ >/dev/null
           curl --fail --silent --show-error --header 'apikey: evolution-ci-key' http://127.0.0.1:18080/instance/fetchInstances |
             node -e 'let data=""; process.stdin.on("data", chunk => data += chunk); process.stdin.on("end", () => { if (!Array.isArray(JSON.parse(data))) process.exit(1) })'

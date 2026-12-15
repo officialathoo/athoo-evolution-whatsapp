@@ -28,17 +28,17 @@ services:
       - key: DATABASE_SAVE_DATA_INSTANCE
         value: "true"
       - key: DATABASE_SAVE_DATA_NEW_MESSAGE
-        value: "true"
+        value: "false"
       - key: DATABASE_SAVE_MESSAGE_UPDATE
-        value: "true"
+        value: "false"
       - key: DATABASE_SAVE_DATA_CONTACTS
-        value: "true"
+        value: "false"
       - key: DATABASE_SAVE_DATA_CHATS
-        value: "true"
+        value: "false"
       - key: DATABASE_SAVE_DATA_LABELS
-        value: "true"
+        value: "false"
       - key: DATABASE_SAVE_DATA_HISTORIC
-        value: "true"
+        value: "false"
       - key: CACHE_REDIS_ENABLED
         value: "true"
       - key: CACHE_REDIS_URI

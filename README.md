@@ -21,6 +21,11 @@ Before deployment, provide these secret/environment values in Render:
 
 Never commit real credentials to this repository.
 
+### OTP transport data retention
+
+The deployment keeps WhatsApp instance data for pairing and reconnects. It disables optional persistence of message bodies, message updates, contacts, chats, labels, and historical sync data. Apply those values when provisioning an OTP-only service. Changing the flags affects future writes. Review any existing stored data separately according to the retention policy.
+
+
 ## Important
 
 The free Render tier is suitable for development/testing but may sleep when idle. Baileys is an unofficial WhatsApp Web integration and is less reliable than Meta's official WhatsApp Cloud API. Keep an email OTP fallback for Athoo authentication.
