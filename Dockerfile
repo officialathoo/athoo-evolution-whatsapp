@@ -8,7 +8,7 @@ RUN apk upgrade --no-cache
 # line and preserving the same API contracts used by Athoo backend OTP delivery.
 # Important: npm publishes this RC as 7.0.0-rc13, not 7.0.0-rc.13.
 # Scope security overrides to the verified parent dependency paths.
-RUN npm pkg set 'overrides.@aws-sdk/xml-builder.fast-xml-parser=5.3.5' 'overrides.minio.fast-xml-parser=4.5.4' 'overrides.express.proxy-addr=2.0.8'
+RUN npm pkg set 'overrides.@aws-sdk/xml-builder.fast-xml-parser=5.12.1' 'overrides.minio.fast-xml-parser=4.5.7' 'overrides.express.proxy-addr=2.0.8'
 RUN npm install --save-exact --ignore-scripts baileys@7.0.0-rc13 \
     && npm prune --omit=dev --ignore-scripts \
     && node -e "const p=require('./node_modules/baileys/package.json'); if (p.version !== '7.0.0-rc13') { throw new Error('Unexpected Baileys version: ' + p.version) }"
