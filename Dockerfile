@@ -33,6 +33,8 @@ RUN npm pkg set 'dependencies.sharp=0.35.5' 'dependencies.uuid=13.0.1' 'dependen
 # MinIO 8.0.7 uses the patched parser's major version upstream.
 RUN npm pkg set 'dependencies.minio=8.0.7' 'dependencies.@sentry/node=10.78.1'
 RUN npm pkg set 'overrides[deepmerge-ts@^7]=8.0.2'
+RUN npm pkg set 'overrides[query-string@^7].decode-uri-component=0.5.1' \
+    'overrides[css-what@^6]=8.1.0' 'overrides.node-cron.uuid=11.1.1'
 RUN npm install --save-exact --ignore-scripts baileys@7.0.0-rc13 \
     && npm prune --omit=dev --ignore-scripts \
     && node -e "const p=require('./node_modules/baileys/package.json'); if (p.version !== '7.0.0-rc13') { throw new Error('Unexpected Baileys version: ' + p.version) }"
@@ -41,6 +43,10 @@ RUN npm install --save-exact --ignore-scripts baileys@7.0.0-rc13 \
 RUN grep -Fq 'echo "Database URL: $DATABASE_URL"' Docker/scripts/deploy_database.sh \
     && sed -i '/^[[:space:]]*echo "Database URL: \$DATABASE_URL"[[:space:]]*$/d' Docker/scripts/deploy_database.sh \
     && ! grep -Fq 'echo "Database URL: $DATABASE_URL"' Docker/scripts/deploy_database.sh
+
+# Adapt query-string's CommonJS import to the updated decoder's ESM export.
+COPY Docker/scripts/athoo-query-string.cjs Docker/scripts/athoo-query-string.cjs
+RUN node Docker/scripts/athoo-query-string.cjs
 
 # Preserve the upstream provider mapping while running the already installed
 # Prisma CLI directly. npm is needed during image build only.
