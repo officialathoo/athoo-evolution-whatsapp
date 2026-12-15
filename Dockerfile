@@ -28,10 +28,11 @@ RUN npm pkg set 'overrides.@figuro/chatwoot-sdk.axios=0.34.0' \
 # Update the affected dependency lines and the supported libvips consumer.
 RUN npm pkg set 'dependencies.sharp=0.35.5' 'dependencies.uuid=13.0.1' 'dependencies.form-data=4.0.6' \
     'overrides[brace-expansion@^2]=2.1.7' 'overrides[minimatch@^9]=9.0.7' \
-    'overrides[lodash@^4]=4.18.0' 'overrides[jws@^3]=3.2.3' \
+    'overrides[lodash@^4]=4.18.1' 'overrides[jws@^3]=3.2.3' \
     'overrides[defu@^6]=6.1.5' 'overrides[effect@^3]=3.22.1'
 # MinIO 8.0.7 uses the patched parser's major version upstream.
 RUN npm pkg set 'dependencies.minio=8.0.7' 'dependencies.@sentry/node=10.78.1'
+RUN npm pkg set 'dependencies.link-preview-js=4.0.4' 'overrides[deepmerge-ts@^7]=8.0.2'
 RUN npm install --save-exact --ignore-scripts baileys@7.0.0-rc13 \
     && npm prune --omit=dev --ignore-scripts \
     && node -e "const p=require('./node_modules/baileys/package.json'); if (p.version !== '7.0.0-rc13') { throw new Error('Unexpected Baileys version: ' + p.version) }"
