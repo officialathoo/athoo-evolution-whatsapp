@@ -28,6 +28,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build actual Evolution image
+        id: build_image
         run: docker build --pull -t athoo-evolution-audit:local .
       - name: Verify Baileys runtime
         run: |
@@ -48,18 +49,6 @@ jobs:
             const client = new minio.Client({endPoint: "127.0.0.1", useSSL: false});
             const sentry = require("@sentry/node");
             if (typeof client.putObject !== "function" || typeof sentry.init !== "function") process.exit(1);
-          '
-      - name: Verify link-preview metadata parsing
-        run: |
-          docker run --rm --entrypoint node athoo-evolution-audit:local -e '
-            const {getPreviewFromContent} = require("link-preview-js");
-            getPreviewFromContent({
-              url: "https://example.test/",
-              data: "<html><head><title>Athoo CI preview</title></head><body></body></html>",
-              headers: {"content-type": "text/html; charset=utf-8"}
-            }).then(result => {
-              if (result.title !== "Athoo CI preview") process.exitCode = 1;
-            }).catch(error => { console.error(error); process.exitCode = 1; });
           '
       - name: Verify image processing on the shipped platform
         run: |
@@ -87,7 +76,7 @@ jobs:
           curl --fail --silent --show-error --header 'apikey: evolution-ci-key' http://127.0.0.1:18080/instance/fetchInstances |
             node -e 'let data=""; process.stdin.on("data", chunk => data += chunk); process.stdin.on("end", () => { if (!Array.isArray(JSON.parse(data))) process.exit(1) })'
       - name: Scan operating system and application dependencies
-        if: always()
+        if: always() && steps.build_image.outcome == 'success'
         uses: aquasecurity/trivy-action@0.35.0
         with:
           image-ref: athoo-evolution-audit:local

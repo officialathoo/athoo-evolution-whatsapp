@@ -32,7 +32,7 @@ RUN npm pkg set 'dependencies.sharp=0.35.5' 'dependencies.uuid=13.0.1' 'dependen
     'overrides[defu@^6]=6.1.5' 'overrides[effect@^3]=3.22.1'
 # MinIO 8.0.7 uses the patched parser's major version upstream.
 RUN npm pkg set 'dependencies.minio=8.0.7' 'dependencies.@sentry/node=10.78.1'
-RUN npm pkg set 'dependencies.link-preview-js=4.0.4' 'overrides[deepmerge-ts@^7]=8.0.2'
+RUN npm pkg set 'overrides[deepmerge-ts@^7]=8.0.2'
 RUN npm install --save-exact --ignore-scripts baileys@7.0.0-rc13 \
     && npm prune --omit=dev --ignore-scripts \
     && node -e "const p=require('./node_modules/baileys/package.json'); if (p.version !== '7.0.0-rc13') { throw new Error('Unexpected Baileys version: ' + p.version) }"
