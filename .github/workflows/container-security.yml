@@ -30,7 +30,9 @@ jobs:
       - name: Build actual Evolution image
         run: docker build --pull -t athoo-evolution-audit:local .
       - name: Verify Baileys runtime
-        run: docker run --rm --entrypoint node athoo-evolution-audit:local -e "if(require('./node_modules/baileys/package.json').version !== '7.0.0-rc13') process.exit(1)"
+        run: |
+          docker run --rm --entrypoint node athoo-evolution-audit:local -e "if(require('./node_modules/baileys/package.json').version !== '7.0.0-rc13') process.exit(1)"
+          docker run --rm --entrypoint node athoo-evolution-audit:local --input-type=module -e 'const baileys = await import("baileys"); if (typeof baileys.makeWASocket !== "function") process.exit(1)'
       - name: Inspect runtime entrypoint and dependency classification
         run: |
           docker image inspect athoo-evolution-audit:local --format '{{json .Config.Entrypoint}} {{json .Config.Cmd}} {{json .Config.User}}'

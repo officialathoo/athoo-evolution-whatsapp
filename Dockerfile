@@ -16,6 +16,11 @@ RUN npm pkg set 'overrides.@aws-sdk/xml-builder.fast-xml-parser=5.12.1' 'overrid
 # Production starts the compiled dist entrypoint. Keep tsup as build tooling
 # so its esbuild binaries and optional tsx dependencies are pruned.
 RUN npm pkg set 'devDependencies.tsup=^8.3.5' && npm pkg delete dependencies.tsup
+# Keep the HTTP server and clients on their existing major versions.
+RUN npm pkg set 'dependencies.axios=1.20.0' 'dependencies.compression=1.8.2' \
+    'dependencies.multer=2.5.0' 'dependencies.undici=7.30.1' \
+    'overrides.express.body-parser=1.20.9' 'overrides.express.path-to-regexp=0.1.13' \
+    'overrides.express.qs=6.14.2' 'overrides.body-parser.qs=6.14.2'
 RUN npm install --save-exact --ignore-scripts baileys@7.0.0-rc13 \
     && npm prune --omit=dev --ignore-scripts \
     && node -e "const p=require('./node_modules/baileys/package.json'); if (p.version !== '7.0.0-rc13') { throw new Error('Unexpected Baileys version: ' + p.version) }"
