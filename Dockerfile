@@ -12,7 +12,7 @@ RUN npm install --global --ignore-scripts --no-audit --no-fund npm@11.21.3 \
 # line and preserving the same API contracts used by Athoo backend OTP delivery.
 # Important: npm publishes this RC as 7.0.0-rc13, not 7.0.0-rc.13.
 # Scope security overrides to the verified parent dependency paths.
-RUN npm pkg set 'overrides.@aws-sdk/xml-builder.fast-xml-parser=5.12.1' 'overrides.minio.fast-xml-parser=4.5.7' 'overrides.express.proxy-addr=2.0.8'
+RUN npm pkg set 'overrides.@aws-sdk/xml-builder.fast-xml-parser=5.12.1' 'overrides.minio.fast-xml-parser=5.12.1' 'overrides.express.proxy-addr=2.0.8'
 # Production starts the compiled dist entrypoint. Keep tsup as build tooling
 # so its esbuild binaries and optional tsx dependencies are pruned.
 RUN npm pkg set 'devDependencies.tsup=^8.3.5' && npm pkg delete dependencies.tsup
@@ -30,6 +30,8 @@ RUN npm pkg set 'dependencies.sharp=0.35.5' 'dependencies.uuid=13.0.1' 'dependen
     'overrides[brace-expansion@^2]=2.1.7' 'overrides[minimatch@^9]=9.0.7' \
     'overrides[lodash@^4]=4.18.0' 'overrides[jws@^3]=3.2.3' \
     'overrides[defu@^6]=6.1.5' 'overrides[effect@^3]=3.22.1'
+# MinIO 8.0.7 uses the patched parser's major version upstream.
+RUN npm pkg set 'dependencies.minio=8.0.7' 'dependencies.@sentry/node=10.78.1'
 RUN npm install --save-exact --ignore-scripts baileys@7.0.0-rc13 \
     && npm prune --omit=dev --ignore-scripts \
     && node -e "const p=require('./node_modules/baileys/package.json'); if (p.version !== '7.0.0-rc13') { throw new Error('Unexpected Baileys version: ' + p.version) }"
