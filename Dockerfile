@@ -13,6 +13,9 @@ RUN npm install --global --ignore-scripts --no-audit --no-fund npm@11.21.3 \
 # Important: npm publishes this RC as 7.0.0-rc13, not 7.0.0-rc.13.
 # Scope security overrides to the verified parent dependency paths.
 RUN npm pkg set 'overrides.@aws-sdk/xml-builder.fast-xml-parser=5.12.1' 'overrides.minio.fast-xml-parser=4.5.7' 'overrides.express.proxy-addr=2.0.8'
+# Production starts the compiled dist entrypoint. Keep tsup as build tooling
+# so its esbuild binaries and optional tsx dependencies are pruned.
+RUN npm pkg set 'devDependencies.tsup=^8.3.5' && npm pkg delete dependencies.tsup
 RUN npm install --save-exact --ignore-scripts baileys@7.0.0-rc13 \
     && npm prune --omit=dev --ignore-scripts \
     && node -e "const p=require('./node_modules/baileys/package.json'); if (p.version !== '7.0.0-rc13') { throw new Error('Unexpected Baileys version: ' + p.version) }"
