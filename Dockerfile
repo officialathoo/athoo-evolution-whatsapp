@@ -3,6 +3,10 @@ FROM evoapicloud/evolution-api:v2.3.7
 # Apply security updates within the inherited Alpine release.
 RUN apk upgrade --no-cache
 
+# The startup script uses npm. Upgrade the inherited CLI and its bundled dependencies.
+RUN npm install --global --ignore-scripts --no-audit --no-fund npm@11.21.3 \
+    && test "$(npm --version)" = "11.21.3"
+
 # Evolution API v2.3.7 ships with an older Baileys runtime. Patch only the
 # Baileys runtime dependency while keeping Evolution itself on the stable 2.3.7
 # line and preserving the same API contracts used by Athoo backend OTP delivery.
