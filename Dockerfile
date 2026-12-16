@@ -35,9 +35,9 @@ RUN npm pkg set 'overrides[deepmerge-ts@^7]=8.0.2'
 RUN npm pkg set 'overrides[query-string@^7].decode-uri-component=0.5.1' \
     'overrides[css-what@^6]=8.1.0' 'overrides.node-cron.uuid=11.1.1'
 RUN npm pkg set 'dependencies.i18next=26.3.4' 'overrides.minio.stream-json=3.9.0'
-# Jimp 2 supports patched Zod. Scope the SDK's optional Zod peer override
+# Jimp 1.7 supports patched Zod and satisfies Baileys' Jimp peer. Scope the SDK's optional Zod peer override
 # to OpenAI v4 so the existing Assistants request signatures stay intact.
-RUN npm pkg set 'dependencies.jimp=2.3.1' 'dependencies.link-preview-js=4.0.4' \
+RUN npm pkg set 'dependencies.jimp=1.7.0' 'dependencies.link-preview-js=4.0.4' \
     'overrides.openai.zod=4.6.7'
 RUN npm install --save-exact --ignore-scripts baileys@7.2.2 \
     && npm prune --omit=dev --ignore-scripts \
