@@ -149,6 +149,38 @@ jobs:
             --data '{"instanceName":"athoo-ci","integration":"WHATSAPP-BAILEYS","qrcode":false}' \
             http://127.0.0.1:18080/instance/create |
             node -e 'let data=""; process.stdin.on("data", chunk => data += chunk); process.stdin.on("end", () => { const result = JSON.parse(data); if ((result.instance?.instanceName ?? result.instance?.name) !== "athoo-ci") process.exit(1) })'
+      - name: Report npm advisories for the production lockfile
+        if: always() && steps.build_image.outcome == 'success'
+        run: |
+          audit_dir=$(mktemp -d)
+          container=$(docker create athoo-evolution-audit:local)
+          trap 'docker rm "$container" >/dev/null; rm -rf "$audit_dir"' EXIT
+          workdir=$(docker inspect --format '{{.Config.WorkingDir}}' "$container")
+          test -n "$workdir"
+          docker cp "$container:$workdir/package.json" "$audit_dir/package.json"
+          docker cp "$container:$workdir/package-lock.json" "$audit_dir/package-lock.json"
+          cd "$audit_dir"
+          audit_status=0
+          npm audit --omit=dev --json > npm-audit.json || audit_status=$?
+          node --input-type=module - "$audit_status" <<'JS'
+          import { readFileSync } from 'node:fs';
+
+          const audit = JSON.parse(readFileSync('npm-audit.json', 'utf8'));
+          const counts = audit.metadata?.vulnerabilities;
+          const status = Number(process.argv[2]);
+          if (!counts || audit.error || (status !== 0 && (status !== 1 || !counts.total))) {
+            throw new Error('npm did not produce a valid production lockfile audit report');
+          }
+
+          console.log(JSON.stringify({ counts }));
+          for (const [pkg, record] of Object.entries(audit.vulnerabilities ?? {})) {
+            const advisories = record.via.filter((entry) => typeof entry === 'object')
+              .map(({ source, url }) => ({ source, url }));
+            console.log(JSON.stringify({
+              pkg, severity: record.severity, range: record.range, advisories,
+            }));
+          }
+          JS
       - name: Scan operating system and application dependencies
         if: always() && steps.build_image.outcome == 'success'
         uses: aquasecurity/trivy-action@0.35.0
